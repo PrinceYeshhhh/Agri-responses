@@ -1,38 +1,40 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  queries,
+  feedback,
+  type SubmitFeedbackRequest,
+  type Query,
+  type Feedback
+} from "@shared/schema";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Queries
+  saveQuery(queryText: string, responseText: string, cropContext: string, relevanceScore: number): Promise<Query>;
+  getRecentQueries(): Promise<Query[]>;
+  
+  // Feedback
+  createFeedback(feedbackData: SubmitFeedbackRequest): Promise<Feedback>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async saveQuery(queryText: string, responseText: string, cropContext: string, relevanceScore: number): Promise<Query> {
+    const [newQuery] = await db.insert(queries).values({
+      queryText,
+      responseText,
+      cropContext,
+      relevanceScore
+    }).returning();
+    return newQuery;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getRecentQueries(): Promise<Query[]> {
+    return await db.select().from(queries).limit(10).orderBy(queries.createdAt);
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async createFeedback(feedbackData: SubmitFeedbackRequest): Promise<Feedback> {
+    const [newFeedback] = await db.insert(feedback).values(feedbackData).returning();
+    return newFeedback;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
