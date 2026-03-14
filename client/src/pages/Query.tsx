@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { useSubmitQuery } from "@/hooks/use-queries";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api, type QueryResponse } from "@shared/routes";
+import type { QueryResponseWithContext } from "@shared/routes";
 import { Loader2, Search, Leaf, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -15,20 +14,15 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function QueryPage() {
-  const [result, setResult] = useState<QueryResponse | null>(null);
-  
   const submitQuery = useSubmitQuery();
-  
+  const result = submitQuery.data ?? null;
+
   const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
   });
 
   const onSubmit = (data: FormValues) => {
-    submitQuery.mutate(data, {
-      onSuccess: (data) => {
-        setResult(data);
-      },
-    });
+    submitQuery.mutate(data);
   };
 
   return (
@@ -110,8 +104,8 @@ export default function QueryPage() {
                     <span className="font-semibold text-primary">Analysis Complete</span>
                   </div>
                   
-                  <div className="flex gap-3 text-sm">
-                    {result.relevanceScore && (
+                  <div className="flex flex-wrap gap-3 text-sm items-center">
+                    {result.relevanceScore != null && (
                       <span className="px-3 py-1 rounded-full bg-green-100 text-green-800 font-medium border border-green-200">
                         {result.relevanceScore}% Relevance Match
                       </span>
@@ -121,15 +115,26 @@ export default function QueryPage() {
                         Context: {result.cropContext}
                       </span>
                     )}
+                    {result.advisoryContext && (
+                      <span className="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-medium border border-sky-200">
+                        Real-time: {result.advisoryContext.weather ?? "—"}, {result.advisoryContext.soilMoisture ?? "—"}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className="p-8">
                   <h3 className="text-lg font-bold text-foreground mb-4">Recommended Solution:</h3>
                   <div className="prose prose-green max-w-none text-foreground/80 leading-relaxed bg-muted/10 p-6 rounded-xl border border-muted">
-                    {result.responseText.split('\n').map((line, i) => (
-                      <p key={i} className="mb-2 last:mb-0">{line}</p>
-                    ))}
+                    {(result.responseText || "")
+                      .split("\n")
+                      .filter((line) => line.trim())
+                      .map((line, i) => (
+                        <p key={i} className="mb-2 last:mb-0">{line}</p>
+                      ))}
+                    {!result.responseText && (
+                      <p className="text-muted-foreground">No response text received.</p>
+                    )}
                   </div>
                   
                   <div className="mt-8 pt-6 border-t border-border flex justify-between items-center text-sm text-muted-foreground">

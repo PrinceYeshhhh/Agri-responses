@@ -26,7 +26,7 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-muted-foreground">
               <li><a href="/about" className="hover:text-primary transition-colors">About Us</a></li>
               <li><a href="/how-it-works" className="hover:text-primary transition-colors">Methodology</a></li>
-              <li><a href="/contact" className="hover:text-primary transition-colors">Feedback</a></li>
+              <li><a href="/faq" className="hover:text-primary transition-colors">FAQ</a></li>
               <li><a href="#" className="hover:text-primary transition-colors">Research Paper</a></li>
             </ul>
           </div>

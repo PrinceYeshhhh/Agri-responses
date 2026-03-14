@@ -12,7 +12,8 @@ import Home from "@/pages/Home";
 import QueryPage from "@/pages/Query";
 import HowItWorks from "@/pages/HowItWorks";
 import About from "@/pages/About";
-import Contact from "@/pages/Contact";
+import FAQ from "@/pages/FAQ";
+import NLP from "@/pages/NLP";
 
 function Router() {
   return (
@@ -24,7 +25,8 @@ function Router() {
           <Route path="/query" component={QueryPage} />
           <Route path="/how-it-works" component={HowItWorks} />
           <Route path="/about" component={About} />
-          <Route path="/contact" component={Contact} />
+          <Route path="/faq" component={FAQ} />
+          <Route path="/nlp" component={NLP} />
           <Route component={NotFound} />
         </Switch>
       </main>

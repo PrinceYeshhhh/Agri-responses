@@ -19,6 +19,8 @@ export default defineConfig({
         ]
       : []),
   ],
+  // Load .env from project root (where vite.config lives) so VITE_API_URL is always found
+  envDir: path.resolve(import.meta.dirname),
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),
@@ -35,6 +37,13 @@ export default defineConfig({
     fs: {
       strict: true,
       deny: ["**/.*"],
+    },
+    // Phase 1: proxy /api to Python backend (run backend on port 8000)
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+      },
     },
   },
 });

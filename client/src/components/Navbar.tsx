@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Leaf, Menu, X } from "lucide-react";
+import { Leaf, Menu, X, Brain } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ export function Navbar() {
     { href: "/query", label: "Ask Query" },
     { href: "/how-it-works", label: "How It Works" },
     { href: "/about", label: "About Project" },
-    { href: "/contact", label: "Contact" },
+    { href: "/faq", label: "FAQ" },
   ];
 
   return (
@@ -29,7 +29,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-2">
             {navLinks.map((link) => (
               <Link 
                 key={link.href} 
@@ -44,9 +44,18 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link href="/query">
-              <button className="ml-4 px-5 py-2 rounded-full bg-primary text-primary-foreground font-medium text-sm shadow-md shadow-primary/20 hover:shadow-lg hover:bg-primary/90 transition-all active:scale-95">
-                Start Now
+            <Link href="/nlp">
+              <button
+                type="button"
+                className={cn(
+                  "inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 border-2 cursor-pointer",
+                  location === "/nlp"
+                    ? "bg-primary text-primary-foreground border-primary shadow-md"
+                    : "border-primary/50 text-primary hover:bg-primary/10 hover:border-primary"
+                )}
+              >
+                <Brain className="h-4 w-4" />
+                About NLP
               </button>
             </Link>
           </div>
@@ -80,6 +89,19 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
+            <Link href="/nlp" onClick={() => setIsOpen(false)}>
+              <span
+                className={cn(
+                  "flex items-center gap-2 px-3 py-3 rounded-lg text-base font-medium cursor-pointer border-2 mt-2",
+                  location === "/nlp"
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "border-primary/50 text-primary hover:bg-primary/10"
+                )}
+              >
+                <Brain className="h-4 w-4" />
+                About NLP
+              </span>
+            </Link>
           </div>
         </div>
       )}

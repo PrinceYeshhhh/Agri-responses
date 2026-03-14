@@ -52,6 +52,12 @@ export const api = {
   },
 };
 
+// Base URL for API: use VITE_API_URL if set (e.g. http://127.0.0.1:8001). Vite loads .env from project root (envDir in vite.config).
+const API_BASE =
+  typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_API_URL
+    ? String((import.meta as any).env.VITE_API_URL).replace(/\/+$/, "")
+    : "";
+
 // ============================================
 // REQUIRED: buildUrl helper
 // ============================================
@@ -64,7 +70,9 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
       }
     });
   }
-  return url;
+  const normalizedPath = url.startsWith("/") ? url : `/${url}`;
+  if (!API_BASE) return normalizedPath;
+  return `${API_BASE}${normalizedPath}`;
 }
 
 // ============================================
@@ -72,4 +80,6 @@ export function buildUrl(path: string, params?: Record<string, string | number>)
 // ============================================
 export type SubmitQueryInput = z.infer<typeof api.queries.submit.input>;
 export type QueryResponse = z.infer<typeof api.queries.submit.responses[200]>;
+/** Phase 2: response may include optional real-time advisory context */
+export type QueryResponseWithContext = QueryResponse & { advisoryContext?: Record<string, string> };
 export type FeedbackInput = z.infer<typeof api.feedback.submit.input>;
